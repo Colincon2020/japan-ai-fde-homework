@@ -1,0 +1,27 @@
+{
+  "_comment": "ノレッジベースのカテゴリ→ファイル対応表。Routerモデルが返したカテゴリで参照する。archive/ 配下は意図的にロード対象外。",
+  "categories": {
+    "IT": [
+      "it_vpn_connection_guide.md",
+      "it_internal_systems_list.md"
+    ],
+    "総務": [
+      "soumu_travel_expense_v3.md"
+    ],
+    "法務": [
+      "legal_contract_review_flow.md"
+    ],
+    "その他": []
+  },
+  "always_include": [
+    "faq_examples.md"
+  ],
+  "force_escalate_categories": [
+    "法務"
+  ],
+  "_force_escalate_note": "法務カテゴリは、PDFの『AI回答禁止』ルールに従い、手続き案内以外の実質回答を禁止する。法務部にエスカレーションし、AIは案内ベースのドラフトのみ生成する。",
+  "excluded_files": [
+    "archive/soumu_travel_expense_v2_legacy.md"
+  ],
+  "_excluded_note": "v2_legacy は廃止済み。前ベンダー失敗症状（旧版を引いて回答する）の再演を避けるため、検索対象から物理的に外す。"
+}
