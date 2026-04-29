@@ -50,13 +50,15 @@ def run(question: str, *, config: Config | None = None) -> PipelineResult:
 
     logger.info("=" * 70)
     logger.info("[受付] 質問: %s", question)
-
+    # Step 1: カテゴリ抽出
     routed = router.route(question, llm=llm, config=config)
 
+    # Step 2: ノレッジ参照
     docs: list[KbDocument] = load_documents(routed.category)
     logger.info("[ノレッジ参照] カテゴリ '%s' で %d 件のドキュメントをロード: %s",
                 routed.category, len(docs), [d.filename for d in docs])
 
+    # Step 3: 回答生成
     ans = answerer.answer(
         question,
         docs=docs,
@@ -66,6 +68,7 @@ def run(question: str, *, config: Config | None = None) -> PipelineResult:
         config=config,
     )
 
+    # Step 4: 批評
     critic_verdict: str | None = None
     critic_issues: list[str] = []
     if config.enable_critic and not ans.should_escalate:
@@ -87,6 +90,7 @@ def run(question: str, *, config: Config | None = None) -> PipelineResult:
                 f"批評モデルが verdict={rev.verdict} を返した（指摘: {', '.join(rev.issues) if rev.issues else 'なし'}）"
             )
 
+    # Step 5: 投稿
     post_res = poster.post(
         category=routed.category,
         answer_text=ans.answer,
@@ -101,6 +105,7 @@ def run(question: str, *, config: Config | None = None) -> PipelineResult:
         logger.info("[完了] 投稿先=%s（用途=%s）", post_res.channel, post_res.target)
     logger.info("=" * 70)
 
+    # Step 6: 結果返却
     return PipelineResult(
         question=question,
         category=routed.category,

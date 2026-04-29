@@ -2,6 +2,7 @@
 
 実行方法（提出物ルートから）:
     python -m src.run_demo
+    # または VS Code のデバッガで直接 run_demo.py を起動しても動作する
 
 出力:
     results/demo_run_<timestamp>.md   人間が読むレポート
@@ -16,8 +17,16 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .config import RESULTS_DIR, Config
-from .helpdesk_bot import PipelineResult, run
+if __package__ in (None, ""):
+    # 直接実行（python src/run_demo.py や VS Code デバッガ等）された場合、
+    # パッケージとして認識されず相対 import が失敗するため、
+    # 親ディレクトリを sys.path に追加した上で絶対 import に切り替える。
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from src.config import RESULTS_DIR, Config
+    from src.helpdesk_bot import PipelineResult, run
+else:
+    from .config import RESULTS_DIR, Config
+    from .helpdesk_bot import PipelineResult, run
 
 
 JST = timezone(timedelta(hours=9))
@@ -114,6 +123,7 @@ def main() -> int:
     with jsonl_path.open("w", encoding="utf-8") as jsonl_f:
         for case_id, q in DEMO_QUESTIONS:
             try:
+                # パイプライン実行
                 res = run(q, config=config)
             except Exception as exc:
                 logger.exception("[%s] パイプラインで例外発生: %s", case_id, exc)
